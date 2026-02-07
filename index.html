@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .weather-box {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .temp {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #555;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="weather-box">
+    <h2>Weather App</h2>
+    <input type="text" id="city" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const API_KEY = ""; // keep empty if no key
+
+    function showDefaultWeather(city = "Nagpur") {
+        document.getElementById("result").innerHTML = `
+            <div class="temp">30°C</div>
+            <div>Clear Sky</div>
+            <div>Humidity: 45%</div>
+            <div>Wind: 3.2 m/s</div>
+            <div class="note">Default data (API key not configured)</div>
+        `;
+    }
+
+    function getWeather() {
+        const city = document.getElementById("city").value || "Nagpur";
+        const result = document.getElementById("result");
+
+        if (API_KEY === "") {
+            showDefaultWeather(city);
+            return;
+        }
+
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                if (data.cod !== 200) {
+                    result.innerHTML = "City not found";
+                    return;
+                }
+
+                result.innerHTML = `
+                    <div class="temp">${data.main.temp}°C</div>
+                    <div>${data.weather[0].main}</div>
+                    <div>Humidity: ${data.main.humidity}%</div>
+                    <div>Wind: ${data.wind.speed} m/s</div>
+                `;
+            })
+            .catch(() => {
+                result.innerHTML = "Error fetching data";
+            });
+    }
+
+    // show default weather on page load
+    showDefaultWeather();
+</script>
+
+</body>
+</html>
